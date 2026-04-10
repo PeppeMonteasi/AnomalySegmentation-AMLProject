@@ -48,10 +48,10 @@ Effect of the temperature parameter $t$ on anomaly detection performance:
 
 ### Run Inference
 To evaluate the anomaly segmentation performance:
-```bash
+````bash
 python evalAnomaly.py --input [path_to_dataset] --loadDir [path_to_model] --model [enet/erfnet/bisenet] --method [msp/maxlogit/entropy]
-```
-##Authors
+````
+## Authors
 
 - Giuseppe Monteasi
 
