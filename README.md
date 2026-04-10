@@ -1,16 +1,3 @@
-# Real-Time-Anomaly-Segmentation [[Course Project](https://docs.google.com/document/d/1ElljsAprT2qX8RpePSQ3E00y_3oXrtN_CKYC6wqxyFQ/edit?usp=sharing)]
-This repository provides a starter-code setup for the Real-Time Anomaly Segmentation project of the Machine Learning Course. It consists of the code base for training ERFNet on the Cityscapes dataset and perform anomaly segmentation.
-
-## Packages
-For instructions, please refer to the README in each folder:
-
-* [train](train) contains tools for training the network for semantic segmentation.
-* [eval](eval) contains tools for evaluating/visualizing the network's output and performing anomaly segmentation.
-* [imagenet](imagenet) Contains script and model for pretraining ERFNet's encoder in Imagenet.
-* [trained_models](trained_models) Contains the trained models used in the papers. 
-
-
-## Anomaly Inference:
 # Real-Time Anomaly Segmentation for Road Scenes
 
 This repository contains the implementation of real-time anomaly segmentation models for autonomous driving, developed as part of the Machine Learning course at Politecnico di Torino. The project focuses on detecting **Out-of-Distribution (OoD)** or unknown objects in road scenes using lightweight neural architectures.
