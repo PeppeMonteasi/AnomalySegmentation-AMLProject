@@ -9,14 +9,69 @@ For instructions, please refer to the README in each folder:
 * [imagenet](imagenet) Contains script and model for pretraining ERFNet's encoder in Imagenet.
 * [trained_models](trained_models) Contains the trained models used in the papers. 
 
-## Requirements:
-
-* [**The Cityscapes dataset**](https://www.cityscapes-dataset.com/): Download the "leftImg8bit" for the RGB images and the "gtFine" for the labels. **Please note that for training you should use the "_labelTrainIds" and not the "_labelIds", you can download the [cityscapes scripts](https://github.com/mcordts/cityscapesScripts) and use the [conversor](https://github.com/mcordts/cityscapesScripts/blob/master/cityscapesscripts/preparation/createTrainIdLabelImgs.py) to generate trainIds from labelIds**
-* [**Python 3.6**](https://www.python.org/): If you don't have Python3.6 in your system, I recommend installing it with [Anaconda](https://www.anaconda.com/download/#linux)
-* [**PyTorch**](http://pytorch.org/): Make sure to install the Pytorch version for Python 3.6 with CUDA support (code only tested for CUDA 8.0). 
-* **Additional Python packages**: numpy, matplotlib, Pillow, torchvision and visdom (optional for --visualize flag)
-* **For testing the anomaly segmentation model**: Road Anomaly, Road Obstacle, and Fishyscapes dataset. All testing images are provided here [Link](https://drive.google.com/file/d/1r2eFANvSlcUjxcerjC8l6dRa0slowMpx/view).
 
 ## Anomaly Inference:
-* The repo provides a pre-trained ERFNet on the cityscapes dataset that can be used to perform anomaly segmentation on test anomaly datasets.
-* Anomaly Inference Command:```python evalAnomaly.py --input '/home/shyam/ViT-Adapter/segmentation/unk-dataset/RoadAnomaly21/images/*.png```. Change the dataset path ```'/home/shyam/ViT-Adapter/segmentation/unk-dataset/RoadAnomaly21/images/*.png```accordingly.
+# Real-Time Anomaly Segmentation for Road Scenes
+
+This repository contains the implementation of real-time anomaly segmentation models for autonomous driving, developed as part of the Machine Learning course at Politecnico di Torino. The project focuses on detecting **Out-of-Distribution (OoD)** or unknown objects in road scenes using lightweight neural architectures.
+
+## Project Overview
+The primary goal is to build and optimize "tiny" anomaly segmentation models that can be deployed on edge devices with strict memory constraints. We explore various strategies, from uncertainty-based metrics to specialized "void" classification and model compression techniques.
+
+### Key Contributions:
+* **Architectural Evaluation:** Comparative study of **ENet**, **ERF-Net**, and **BiSeNet** for semantic and anomaly segmentation.
+* **Void Classifier:** Training models to treat the "void" (background) class in the Cityscapes dataset as a proxy for anomalies.
+* **Temperature Scaling:** Post-processing calibration of Softmax scores to enhance anomaly detection capabilities.
+* **Model Optimization:** * **Knowledge Distillation:** Training a reduced version of ENet by transferring knowledge from a larger teacher model to maintain performance with fewer parameters.
+    * **Pruning & Quantization:** Reducing model size and latency for edge deployment through weight removal and Int8 quantization.
+
+## Experimental Results
+
+### Void Classifier Performance
+Results obtained by training models to recognize the "Void" class as an anomaly:
+
+| Network | mIoU (Cityscapes) | AuPRC (FS Static) | AuPRC (FS L&F) | AuPRC (Road Anomaly) |
+| :--- | :---: | :---: | :---: | :---: |
+| **ENet** | 54.4% | 10.4% | 10.2% | 14.7% |
+| **ERF-Net** | 70.4% | 35.8% | 32.7% | 25.1% |
+| **BiSeNet** | 71.3% | 40.1% | 34.6% | 32.7% |
+
+### Temperature Scaling (ERF-Net MSP)
+Effect of the temperature parameter $t$ on anomaly detection performance:
+
+| Method | AuPRC (FS Static) | AuPRC (FS L&F) | AuPRC (Road Anomaly) |
+| :--- | :---: | :---: | :---: |
+| MSP ($t=0.5$) | 11.4% | 11.2% | 12.1% |
+| MSP ($t=1.1$) | 16.7% | 12.7% | 17.5% |
+| **MSP (Best $t$)** | **16.7%** | **12.7%** | **17.5%** |
+
+## Methodology
+1. **Training:** Models were trained on the **Cityscapes** dataset.
+2. **Inference:** Anomaly scores were computed using Maximum Softmax Probability (MSP), MaxLogit, and Entropy.
+3. **Benchmarks:** Evaluation performed on **Road Anomaly**, **Road Obstacle**, and **Fishyscapes** (FS) datasets.
+4. **Optimization:** Applied **Knowledge Distillation** to ENet and performed **Quantization** to reduce the memory footprint from ~1.4MB to ~0.4MB.
+
+## Usage
+
+### Requirements
+* Python 3.x
+* PyTorch
+* torchvision
+* NumPy, Matplotlib
+
+### Run Inference
+To evaluate the anomaly segmentation performance:
+```bash
+python evalAnomaly.py --input [path_to_dataset] --loadDir [path_to_model] --model [enet/erfnet/bisenet] --method [msp/maxlogit/entropy]
+```
+##Authors
+
+- Giuseppe Monteasi
+
+- Alessandro Manera 
+
+- Emanuele Sanna 
+ 
+
+---
+Machine Learning Course Project - Politecnico di Torino
